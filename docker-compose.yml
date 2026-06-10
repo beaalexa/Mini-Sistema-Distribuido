@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  consul:
+    image:  hashicorp/consul:1.20.6
+
+    ports:
+      - "8500:8500"
+    command: "consul agent -dev -client=0.0.0.0"
+
+  servidor_flask:
+    build:
+      context: ./server
+    volumes:
+      - ./server:/app
+    depends_on:
+      - consul
+
+  cliente_http:
+    build:
+      context: ./client
+    volumes:
+      - ./client:/app
+    depends_on:
+      - servidor_flask
